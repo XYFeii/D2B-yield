@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>还原氨化 | 独立测试</title>
+<style>body{max-width:820px;margin:6vh auto;padding:20px;font:18px/1.7 system-ui;color:#133049;background:#f5f8fa}small{color:#007665}section{background:white;padding:25px;margin-top:25px;border-top:4px solid #138878}select,button{font:inherit;padding:8px;max-width:100%;margin:6px}button{background:#115b59;color:white;border:none;cursor:pointer}b{font-size:36px;color:#00695e}h1{line-height:1.2}output{display:block}footer{font-size:15px;margin-top:24px}</style>
+<small>STAUROSPORINE　 /　 还原氨化　 /　 离线测试</small>
+<h1>换一个 BB，预测会偏多少？</h1>
+<p>从未参与训练的 14 个 BB 中选一项，再选公开实验条件。浏览器会运行 100 棵决策树，计算 UV 近似转化率。</p>
+<section>BB 结构 <select id="bb"></select><br>实验条件 <select id="cond"></select>
+<output id="out"></output><button id="reveal">核对实测值</button><output id="actual"></output></section>
+<footer id="check"></footer><footer>固定骨架为星形孢菌素。仅供复核 272 条留出实验，不能推算分离产率。新分子批量预测请使用项目包中的 ra.py。<br>来源　Nature Synthesis · 10.1038/s44160-023-00351-1 · Supplementary Data 1</footer>
+<script>
+const trees=TREES, rows=ROWS, inputs=INPUTS;
+function predict(x){return trees.reduce((s,[f,t,l,r,v])=>{let n=0;while(f[n]>=0)n=x[f[n]]<=t[n]?l[n]:r[n];return s+v[n]},0)/trees.length}
+const pred=inputs.map(predict);
+if(pred.some((p,i)=>Math.abs(p-rows[i][6])>1e-6))throw Error('Verification failed')
+const el=id=>document.getElementById(id),b=el('bb'),c=el('cond')
+el('check').textContent='已通过 Python 结果一致性校验。272 条实验的平均绝对误差为 '+(pred.reduce((s,p,i)=>s+Math.abs(p-rows[i][5]),0)/rows.length).toFixed(2)+' 个百分点。'
+for(let s of new Set(rows.map(r=>r[0]))) b.add(new Option(s,s))
+function show(){el('out').innerHTML='模型预测　<b>'+pred[c.value].toFixed(2)+'%</b>';el('actual').textContent=''}
+function list(){c.innerHTML='';rows.forEach(([s,a,t,m,v],i)=>{if(s==b.value)c.add(new Option(v+' · '+m+' mM · AcOH '+a+' eq · TTIP '+t+' eq',i))});show()}
+b.onchange=list;c.onchange=show;el('reveal').onclick=()=>{let i=c.value,y=rows[i][5];el('actual').textContent='实测 '+y+'%　绝对误差 '+Math.abs(y-pred[i]).toFixed(2)+' 个百分点'};list()
+</script></html>

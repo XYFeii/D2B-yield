@@ -1,0 +1,10 @@
+  group     method   n       MAE      RMSE        R2
+overall   baseline 272 38.301755 40.798230 -0.018325
+overall conditions 272 31.951017 38.653406  0.085930
+overall   pred_pct 272 23.581654 30.491224  0.431208
+ report   baseline  80 36.906293 41.220818 -0.760968
+ report conditions  80 26.523041 31.585628 -0.033945
+ report   pred_pct  80 33.120562 36.736648 -0.398677
+ screen   baseline 192 38.883198 40.620854 -0.007641
+ screen conditions 192 34.212674 41.242372 -0.038711
+ screen   pred_pct 192 19.607109 27.473085  0.539083

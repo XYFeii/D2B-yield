@@ -1,0 +1,22 @@
+import {Presentation,PresentationFile} from '@oai/artifact-tool';
+import fs from 'node:fs/promises';
+const p=Presentation.create({slideSize:{width:1280,height:720}});
+const build=(presentation,data,start)=>{
+for(let i=start;i<start+data.length;i++){
+const [title,section,a,b,foot,cats,values]=data[i-start],s=i===0&&presentation.slides.items.length?presentation.slides.items[0]:presentation.slides.add();
+const dark=i===0,ink=dark?'#F6FAFF':'#102F46',green=dark?'#77E1C9':'#007763';
+s.background.fill=dark?'#102F46':'#F8FAFB';
+function txt(v,x,y,w,h,size,bold,color){
+const t=s.shapes.add({geometry:'textbox',position:{left:x,top:y,width:w,height:h},fill:'none',line:{fill:'none',width:0,style:'solid'}});
+t.text=v.split('\\n').join('\n');t.text.style={fontSize:size,bold,color,typeface:'Microsoft YaHei',verticalAlignment:'middle',insets:{left:0,right:0,top:0,bottom:0},wrap:'square'};}
+txt(section,68,40,950,40,23,true,green);txt(String(i+1).padStart(2,'0')+'  /  12',1088,40,150,40,20,false,green)
+txt(title,68,dark?140:93,1150,88,dark?58:43,true,ink)
+let w=cats?515:1100;
+txt(a,70,dark?270:199,w,dark?95:180,dark?32:cats?25:31,true,dark?green:ink)
+txt(b,70,dark?390:395,w,190,cats?24:29,false,dark?ink:'#305268')
+txt(foot,70,633,1160,62,18,false,dark?'#BFD4DF':'#506C7B')
+if(cats)s.charts.add('bar',{position:{left:620,top:210,width:597,height:370},categories:cats,series:[{name:'MAE',values,fill:'#087D70'}],hasLegend:false,dataLabels:{showValue:true,position:'outEnd',textStyle:{fontSize:18}},xAxis:{textStyle:{fontSize:16}},yAxis:{min:0,max:i===5?23:45,textStyle:{fontSize:16}}})
+}};
+build(p,[["D2B 还原氨化转化率预测","公开数据训练与新 BB 测试","14 个未见 BB，272 条独立留出记录","模型的平均绝对误差为 23.58 个百分点。\\n评估范围限于星形孢菌素这一种骨架。","Nature Synthesis  2023    /    Supplementary Data 1    /    2026.12"],["内部筛选最需要验证新 BB","内部数据概况","23,253 条记录涉及 100 个骨架、12,457 个 BB 和 13 类反应。每个 BB 平均只有 1.87 条记录。","同一底物组合可能走不同路线。保留反应类别、预期产物和实验条件，按 BB 整组划分训练集与测试集。","来源：用户提供的汇总数据。内部实验记录未参与本次训练。"],["两张实验表共提供 1,150 条有效记录","原始数据","条件筛选表包含 16 个 BB，每个测试 48 个条件，共 768 条。另一张表包含 48 个 BB，共 384 条，其中 2 条转化率缺失。","两表有 2 个相同 BB，合计 62 个。16 条重复配方记录保留原始测量值，同一 BB 的记录全部分到同一组。","RA.xlsx   /   reductive_amination_screen_opt 与 reductive_amination_report"],["标签来自 UV 检测，不能当作分离产率","检测口径","直接读取原表 Approx. % Conv.。模型预测的是论文报告的近似转化率，范围为 0% 至 100%。","保留 183 条零值，剔除 2 条缺失值。实测峰面积、保留时间、产物与内标之比都不进入模型。","来源：RA.xlsx、records.csv 和 excluded.csv。内部 DP conversion 需要先核对计算公式。"],["先留出 14 个 BB，再调参","验证设计","按固定种子 42，从筛选表选出 4 个 BB，再从另一张表独有的 BB 中选出 10 个。共留出 272 条记录。","其余 48 个 BB 共 878 条记录。开发集按 BB 分成五折，以折外平均绝对误差最低为选择标准。","records.csv 记录开发集与测试集归属。folds.csv 保存五折分配及折外预测。"],["12 组参数中，分子描述符方案表现最好","开发集五折验证","比较极端随机树和随机森林，分别测试叶节点最少 1、4、12 条样本，以及是否加入 512 位 Morgan 指纹。","最优模型使用 100 棵极端随机树，叶节点最少 1 条样本。输入为 13 个分子描述符及 4 个条件变量。","search.csv   /   图中为每类方案的最低 MAE，单位为百分点，越低越好。",["极端随机树","随机森林","极端树+指纹","森林+指纹"],[13.66,14.56,18.04,17.27]],["新 BB 上，模型比条件均值少错 8.37 个百分点","独立留出测试","272 条记录的平均绝对误差为 23.58 个百分点。均方根误差为 30.49 个百分点，R² 为 0.431。","每个 BB 等权后，平均绝对误差升至 29.26 个百分点。记录较多的 BB 对整体得分影响更大。","metrics.csv 与 bb_error.csv   /   图中为平均绝对误差，单位为百分点。",["全局均值","条件均值","模型"],[38.3,31.95,23.58]],["模型在第二张表上落后于条件均值","分表结果","条件筛选表的 192 条测试记录中，模型误差为 19.61 个百分点，低于条件均值的 34.21。","另一张表的 80 条测试记录中，模型误差为 33.12 个百分点，高于条件均值的 26.52，R² 为 −0.399。","两表的底物与条件分布不同。不能用总体得分保证新一批实验的预测精度。",["筛选表均值","筛选表模型","第二表均值","第二表模型"],[34.21,19.61,26.52,33.12]],["第一个测试样本低估了 44.15 个百分点","误差案例","BB 为 2-溴-4-甲酰基苯甲腈。溶剂为 DMA，浓度为 100 mM，AcOH 和 TTIP 均为 1 当量。","模型预测 44.85%，实测 89%。这个 BB 与训练集中最相似分子的指纹相似度为 0.375。相似度不能直接当作置信度。","predictions.csv 第 1 条   /   原表 screen 第 2 行   /   在 TestRA.html 中可直接复核。"],["两套模型对应两种用途","模型文件","heldout.joblib 只用 878 条开发记录训练。打开 TestRA.html，选择 BB 和条件后核对实测值，或运行 python ra.py test。","full.joblib 使用全部 1,150 条有效记录重训。用于同骨架探索，不能用原测试集重新声明独立性能。","示例文件 example.csv 无标签。test.csv 含实测值。模型仅从可信来源加载。"],["在本地复现训练和批量预测","Python 3.12","安装依赖并复测\\npython -m pip install -r requirements.txt\\npython ra.py test","用全量权重预测，或从原表重新调参\\npython ra.py predict full example.csv result.csv\\npython ra.py train","在解压后的 D2B 目录运行。重训会更新权重和结果，原始工作簿保留。"],["接入内部 D2B 数据前的验证计划","应用边界","先统一还原氨化的转化率口径、试剂当量和浓度单位。为不同骨架重新提取特征，独立保留新 BB、新骨架和后续批次。","用同一划分比较条件均值、还原氨化专属模型和多反应模型。只有在目标批次上稳定降低误差后，才用于筛选排序。","原始论文：Miniaturization of popular reactions from the medicinal chemists’ toolbox  ·  DOI 10.1038/s44160-023-00351-1"]],0);
+await (await PresentationFile.exportPptx(p)).save('out/D2B_RA.pptx');
+for (const [i,s] of p.slides.items.entries())await fs.writeFile('slides/'+i+'.png',new Uint8Array(await (await p.export({slide:s,format:'png',scale:0.5})).arrayBuffer()))
